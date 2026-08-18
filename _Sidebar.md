@@ -14,4 +14,5 @@
 - [🤖 配套机器人](https://t.me/asailor_rulebot)
 - [📖 项目 README](https://github.com/Aethersailor/Rule-Bot#readme)
 - [🔐 隐私说明](https://github.com/Aethersailor/Rule-Bot/blob/master/PRIVACY.md)
+- [[📄 开源许可|LICENSE]]
 - [🧑‍💻 GitHub 仓库](https://github.com/Aethersailor/Rule-Bot)
