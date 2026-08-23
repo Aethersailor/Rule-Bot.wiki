@@ -4,7 +4,7 @@
 
 **在明确隐私与安全边界后，接入私用或社区客户端。**
 
-🏠 [首页](Home) · 🛠️ [部署与故障排查](部署与故障排查) · ⚙️ [配置说明](配置说明) · 🔐 [隐私说明](https://github.com/Aethersailor/Rule-Bot/blob/master/PRIVACY.md)
+🏠 [首页](Home) · 🤖 [公共实例](公共实例) · 🛠️ [部署与故障排查](部署与故障排查) · ⚙️ [配置说明](配置说明) · 🔐 [隐私说明](https://github.com/Aethersailor/Rule-Bot/blob/master/PRIVACY.md)
 
 </div>
 
@@ -12,8 +12,15 @@
 
 [Rule-Bot Client](https://github.com/Aethersailor/Rule-Bot-Client) 可以把实际流量中捕获的域名提交给 Rule-Bot。Rule-Bot 随后执行与 Telegram 相同的域名规范化、去重、GeoSite、DNS、NS、GeoIP、限流和 GitHub 写入检查。
 
+> [!TIP]
+> 本页主要面向需要为自己的 Rule-Bot 启用 Client API 的部署者。社区用户如需接入项目维护的公共实例，请先阅读[[公共实例]]，再按照 Rule-Bot Client Wiki 的[接入公共 Rule-Bot](https://github.com/Aethersailor/Rule-Bot-Client/wiki/接入公共-Rule-Bot)流程申请 Token 和配置客户端。
+
+<!-- -->
+
 > [!NOTE]
 > 客户端不能指定目标仓库、规则文件、提交身份、说明或强制添加。最终写入位置始终由 Rule-Bot 部署配置决定。
+
+<!-- -->
 
 > [!WARNING]
 > **Rule-Bot Client 可能观察家庭、组织或共享网络中多个设备访问的域名。** 启用前，必须确认有权收集和提交这些数据。成功添加的域名会公开写入 GitHub 规则文件和提交历史，无法作为临时私密数据撤回。
@@ -189,4 +196,4 @@ Rule-Bot Client 的本地文件、主域缩减、排除项、代理和可靠投�
 
 ---
 
-🏠 [返回首页](Home) · 🛠️ [查看部署与故障排查](部署与故障排查) · ⚙️ [返回配置说明](配置说明)
+🏠 [返回首页](Home) · 🤖 [使用公共实例](公共实例) · 🛠️ [查看部署与故障排查](部署与故障排查) · ⚙️ [返回配置说明](配置说明)
