@@ -23,7 +23,7 @@
 <!-- -->
 
 > [!WARNING]
-> **Rule-Bot Client 可能观察家庭、组织或共享网络中多个设备访问的域名。** 启用前，必须确认有权收集和提交这些数据。成功添加的域名会公开写入 GitHub 规则文件和提交历史，无法作为临时私密数据撤回。
+> **Rule-Bot Client 可能观察家庭、组织或共享网络中多个设备访问的域名。** 启用前，必须确认有权收集和提交这些数据。成功添加的域名会写入目标 GitHub 规则文件和提交历史；目标仓库公开时，这些内容也会公开，不能作为临时私密数据处理。
 
 ## 🧭 选择接入方式
 
@@ -43,7 +43,68 @@
 - 不在 Compose、仓库、聊天记录、URL 查询参数或公开日志中明文保存 Token。
 - 启用社区入口时，持久化 `/app/data`。
 
-API 路径必须以 `/` 开头，只能包含字母、数字、`/`、`_` 和 `-`，总长度为 12 至 200 个字符。Token 和签名密钥至少为 32 个字符。
+API 路径必须以 `/` 开头。开头的 `/` 不计入长度限制；后续部分必须为 12 至 200 个字符，可以使用字母、数字、`/`、`_` 和 `-`。因此，完整路径总长度为 13 至 201 个字符。Token 和签名密钥至少为 32 个字符。
+
+## 📡 Client API 契约
+
+Rule-Bot Client 应当把完整提交地址视为不可拆分的配置值。两个入口使用相同请求和响应格式，但端口、路径、Token 与限流范围互相独立。
+
+### 请求
+
+| 项目 | 要求 |
+| --- | --- |
+| HTTP 方法 | `POST` |
+| URL | 部署者配置的 HTTPS 源地址与隐藏 API 路径；不要通过查询参数传递 Token |
+| 鉴权 | `Authorization: Bearer <token>` |
+| Content-Type | `application/json` |
+| 请求体上限 | 1024 字节；超过上限返回 HTTP `413` |
+| JSON 字段 | 必须恰好包含 `version` 和 `domain`，不能增加其他字段 |
+| `version` | 整数，当前固定为 `1` |
+| `domain` | 字符串，最长 253 个字符；服务端随后执行域名规范化和策略检查 |
+
+请求体示例：
+
+```json
+{
+  "version": 1,
+  "domain": "example.com"
+}
+```
+
+不要把真实 Token 放进示例、命令行历史、截图或 Issue。官方 Rule-Bot Client 支持使用独立只读凭据文件。
+
+### 响应
+
+除隐藏路由返回的纯文本 `404 Not Found` 外，响应为 JSON：
+
+```json
+{
+  "version": 1,
+  "status": "added",
+  "domain": "example.com",
+  "commit_url": "https://github.com/owner/repository/commit/..."
+}
+```
+
+`version` 和 `status` 始终存在。`domain` 只在服务端能够确定规范化域名时出现；`commit_url` 只在 `added` 且提交链接可用时出现。
+
+| HTTP | `status` | 含义 | 是否创建提交 | 客户端处理 |
+| ---: | --- | --- | :---: | --- |
+| `201` | `added` | 已新增 `DOMAIN-SUFFIX` 规则 | 是 | 终态，记录完成 |
+| `200` | `exists_rules` | 目标规则文件已经覆盖该域名 | 否 | 终态，记录完成 |
+| `200` | `exists_geosite` | GeoSite 已经覆盖该域名 | 否 | 终态，记录完成 |
+| `200` | `ignored_cn` | `.cn` 已按现有策略处理 | 否 | 终态，记录完成 |
+| `200` | `rejected_policy` | 域名未通过直连策略，或多个解析器确认没有地址记录 | 否 | 终态，记录完成 |
+| `400` | `invalid_domain` | 域名格式无效，或多个解析器确认域名不存在 | 否 | 终态，记录完成 |
+| `400` | `invalid_request` | Content-Type、JSON 结构、字段、版本或字段类型不符合契约 | 否 | 修正客户端或配置后再请求 |
+| `401` | `unauthorized` | 缺少 Bearer Token，或 Token 无效、过期、吊销、暂停 | 否 | 修正或重新签发 Token；不要原样重试 |
+| `404` | 无 JSON 状态 | 路径错误，或使用了 `POST` 以外的方法；服务端统一隐藏为 `Not Found` | 否 | 核对完整地址和方法；不要猜测路径 |
+| `413` | `invalid_request` | 请求体超过 1024 字节 | 否 | 修正请求后再请求 |
+| `429` | `rate_limited` | 当前入口或 Token 已达到每小时限制 | 否 | 保留进度，稍后重试 |
+| `503` | `temporary_error` | DNS、GitHub 或服务端处理暂时失败，或结果暂时无法确认 | 不确定 | 保留进度并重试；人工重试前先查询目标规则和提交历史 |
+
+> [!IMPORTANT]
+> “请求处理完成”不等于“创建了 GitHub 提交”。`added`、`exists_rules`、`exists_geosite`、`ignored_cn`、`rejected_policy` 和 `invalid_domain` 都是明确终态；只有 `added` 创建新提交。`429`、`503` 和网络错误属于可重试结果。
 
 ## 🔑 准备目录和密钥
 
@@ -175,7 +236,7 @@ docker compose logs --tail=200 rule-bot
 - **社区入口：** 在 Telegram 私聊中申请 Token，再把 HTTPS 地址、路径和 Token 写入 Rule-Bot Client 的独立只读凭据文件。
 
 > [!TIP]
-> **验证结果：** 客户端返回明确处理结果，目标 GitHub 仓库出现预期提交。不要为了测试把真实 Token 放进命令行历史、截图或 Issue。
+> **验证结果：** 客户端能够连接入口，并返回上表中的明确业务结果。只有 `added` 应当对应新的 GitHub 提交；已有规则、GeoSite 覆盖、`.cn`、策略拒绝或无效域名不会创建提交。`429`、`503` 或网络错误表示本次尚未完成，应保留进度等待重试。不要为了测试把真实 Token 放进命令行历史、截图或 Issue。
 
 ## 💾 数据与恢复
 
@@ -190,7 +251,7 @@ docker compose logs --tail=200 rule-bot
 
 ## 🔐 隐私边界
 
-Rule-Bot Client API 只接受 `version` 和 `domain`，不会接受客户端指定仓库、规则文件、提交身份、说明或来源。API 业务事件不记录原始域名，HTTP access log 默认关闭；成功添加的域名仍会公开进入 GitHub 历史。
+Rule-Bot Client API 只接受 `version` 和 `domain`，不会接受客户端指定仓库、规则文件、提交身份、说明或来源。API 隐藏配置路径、不记录请求正文，并关闭自身的 HTTP access log；常规域名处理日志使用进程内短引用。其他启动、群组、异常、反向代理和依赖日志仍可能包含敏感运行信息，提供诊断前必须逐行脱敏。成功添加的域名会进入目标 GitHub 历史；目标仓库公开时，这些内容也会公开。
 
 Rule-Bot Client 的本地文件、主域缩减、排除项、代理和可靠投递边界见 [Rule-Bot Client 隐私说明](https://github.com/Aethersailor/Rule-Bot-Client/blob/master/PRIVACY.md)。服务端社区入口的数据处理和用户控制见 [Rule-Bot 隐私说明](https://github.com/Aethersailor/Rule-Bot/blob/master/PRIVACY.md)。
 
