@@ -4,7 +4,7 @@
 
 **从直接使用到自托管部署，一站找到所需说明。**
 
-[🤖 打开配套机器人](https://t.me/asailor_rulebot) · [🚀 部署指南](部署与故障排查) · [⚙️ 配置说明](配置说明) · [🔌 Client 接入](Rule-Bot-Client-接入)
+[🤖 打开公共实例](https://t.me/asailor_rulebot) · [🚀 部署指南](部署与故障排查) · [⚙️ 配置说明](配置说明) · [🔌 Client 接入](Rule-Bot-Client-接入)
 
 </div>
 
@@ -13,13 +13,15 @@
 Rule-Bot 是一个自托管的 Telegram 机器人，用于查询域名、判断是否适合直连，并把确认后的规则写入 GitHub。本 Wiki 面向实际使用者和部署者；项目概览与快速开始见 [README](https://github.com/Aethersailor/Rule-Bot#readme)。
 
 > [!TIP]
-> **只想为 `Custom_OpenClash_Rules` 添加规则？** 直接打开配套机器人 [@asailor_rulebot](https://t.me/asailor_rulebot)，无需自行部署 Rule-Bot。
+> **只想为 `Custom_OpenClash_Rules` 添加规则？** 直接使用项目维护的公共实例 [@asailor_rulebot](https://t.me/asailor_rulebot)，无需自行部署 Rule-Bot。
+>
+> 公共实例负责查询和维护补充直连规则文件 [`rule/Custom_Direct.list`](https://github.com/Aethersailor/Custom_OpenClash_Rules/blob/main/rule/Custom_Direct.list)。符合条件并经确认的域名会以 `DOMAIN-SUFFIX` 规则写入该文件。
 
 ## 🧭 选择你的阅读路径
 
 | 目标 | 推荐入口 | 读完可以做什么 |
 | --- | --- | --- |
-| 🤖 **直接使用** | [@asailor_rulebot](https://t.me/asailor_rulebot) | 查询域名，按机器人提示提交直连规则 |
+| 🤖 **直接使用公共实例** | [@asailor_rulebot](https://t.me/asailor_rulebot) | 查询域名，按机器人提示维护 `Custom_OpenClash_Rules` 的补充直连规则 |
 | 🐳 **部署自己的实例** | [[部署与故障排查]] | 准备凭据、启动容器并验证 Telegram |
 | ⚙️ **调整功能** | [[配置说明]] | 配置群聊、管理员、播报、数据源和资源参数 |
 | 🔌 **接入流量采集端** | [[Rule-Bot Client 接入]] | 安全启用私用或社区入口 |
@@ -58,7 +60,7 @@ Rule-Bot 是一个自托管的 Telegram 机器人，用于查询域名、判断�
 
 | 资源 | 链接 |
 | --- | --- |
-| 🤖 配套机器人 | [@asailor_rulebot](https://t.me/asailor_rulebot) |
+| 🤖 公共实例 | [@asailor_rulebot](https://t.me/asailor_rulebot) |
 | 🧑‍💻 GitHub 仓库 | [Aethersailor/Rule-Bot](https://github.com/Aethersailor/Rule-Bot) |
 | 🐳 Docker 镜像 | [aethersailor/rule-bot](https://hub.docker.com/r/aethersailor/rule-bot) |
 | 🔌 Rule-Bot Client | [Aethersailor/Rule-Bot-Client](https://github.com/Aethersailor/Rule-Bot-Client) |
