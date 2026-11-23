@@ -30,7 +30,7 @@
 | 方式 | 默认端口 | 适合场景 | 凭据 | 管理方式 |
 | --- | ---: | --- | --- | --- |
 | 🔒 **私用入口** | `8765` | 部署者自己的客户端 | 一个部署者管理的静态高强度 Token | 部署者自行创建和轮换 |
-| 👥 **社区入口** | `7654` | 为群成员提供接入 | 每位用户独立 Token | 通过 Telegram 签发、续签和吊销 |
+| 👥 **社区入口** | `7654` | 为多位用户提供独立接入 | 每位用户独立 Token | 通过 Telegram 签发、续签和吊销 |
 
 > [!IMPORTANT]
 > 两个入口默认关闭，不能共用同一个监听地址和端口，也不应共享凭据。
@@ -162,14 +162,7 @@ environment:
 
 ## 👥 社区入口
 
-社区入口必须先启用 Telegram 群成员验证。以下三项缺一不可：
-
-```yaml
-environment:
-  REQUIRED_GROUP_ID: "-1001234567890"
-  REQUIRED_GROUP_NAME: "示例交流群"
-  REQUIRED_GROUP_LINK: "https://t.me/example_group"
-```
+社区 Token 的签发和重新签发默认要求入群。保留默认值时，需配置三项 [验证群组信息](配置说明#group-membership)。旧部署升级可直接沿用原有 Compose。
 
 ### 1️⃣ 发布回环端口
 
@@ -180,6 +173,8 @@ ports:
 
 ### 2️⃣ 添加环境变量
 
+下例沿用社区 Token 的默认入群要求。部署时，将示例群组信息替换为实际值。
+
 ```yaml
 environment:
   RULE_BOT_CLIENT_COMMUNITY_API_ENABLED: "true"
@@ -188,6 +183,9 @@ environment:
   RULE_BOT_CLIENT_COMMUNITY_API_BASE_URL: "https://rule-bot.example.com"
   RULE_BOT_CLIENT_COMMUNITY_TOKEN_SIGNING_KEY_FILE: "/run/secrets/rule-bot/signing-key"
   RULE_BOT_CLIENT_COMMUNITY_TOKEN_DATABASE: "/app/data/rule_bot_client_tokens.sqlite3"
+  REQUIRED_GROUP_ID: "-1001234567890"
+  REQUIRED_GROUP_NAME: "示例交流群"
+  REQUIRED_GROUP_LINK: "https://t.me/example_group"
 ```
 
 `RULE_BOT_CLIENT_COMMUNITY_API_BASE_URL` 必须是一个 HTTP 或 HTTPS 源地址，不能包含路径、查询参数、用户名或密码。公网部署应使用 HTTPS。
@@ -198,11 +196,16 @@ environment:
 | --- | ---: | --- |
 | `RULE_BOT_CLIENT_COMMUNITY_API_HOST` | `0.0.0.0` | 容器内监听地址；通常无需修改 |
 | `RULE_BOT_CLIENT_COMMUNITY_API_RATE_LIMIT_PER_HOUR` | `50` | 每个社区 Token 主体每小时请求上限 |
+| `RULE_BOT_CLIENT_COMMUNITY_TOKEN_REQUIRE_GROUP` | `true` | 设为 `false` 时，未入群用户也可签发和重新签发 Token |
 | `RULE_BOT_CLIENT_COMMUNITY_TOKEN_TTL_DAYS` | `90` | Token 有效期，可设置为 1 至 365 天 |
 | `RULE_BOT_CLIENT_COMMUNITY_API_TLS_CERT_FILE` | 未设置 | 内置 TLS 证书文件 |
 | `RULE_BOT_CLIENT_COMMUNITY_API_TLS_KEY_FILE` | 未设置 | 内置 TLS 私钥文件，必须与证书同时设置 |
 
-用户在 Telegram 私聊主菜单的“Rule-Bot Client Community 接入”页面阅读并确认隐私说明后申请 Token。Token 只显示一次；重新签发会废止旧 Token。隐私说明版本更新后，现有 Token 会暂停，用户确认新版本后才能继续使用。
+普通私聊的入群要求由 `TELEGRAM_PRIVATE_CHAT_REQUIRE_GROUP` 独立控制。要开放普通私聊，同时保留社区 Token 的入群要求，将 `TELEGRAM_PRIVATE_CHAT_REQUIRE_GROUP` 设为 `false` 即可。
+
+如果普通私聊要求入群，但社区 Token 签发免入群，未入群用户可从 `/start` 的入群提示中选择「Rule-Bot Client」。
+
+用户进入「Rule-Bot Client」后，需阅读并确认隐私说明，再申请个人 Token。Token 只显示一次；重新签发会废止旧 Token。隐私说明版本更新后，现有 Token 会暂停，用户确认新版本后才能继续使用。
 
 ## 🌐 HTTPS 与反向代理
 
