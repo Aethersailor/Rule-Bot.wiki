@@ -185,7 +185,7 @@ environment:
   RULE_BOT_CLIENT_COMMUNITY_TOKEN_DATABASE: "/app/data/rule_bot_client_tokens.sqlite3"
   REQUIRED_GROUP_ID: "-1001234567890"
   REQUIRED_GROUP_NAME: "示例交流群"
-  REQUIRED_GROUP_LINK: "https://t.me/example_group"
+  REQUIRED_GROUP_LINK: "https://example.com/group-invite"
 ```
 
 `RULE_BOT_CLIENT_COMMUNITY_API_BASE_URL` 必须是一个 HTTP 或 HTTPS 源地址，不能包含路径、查询参数、用户名或密码。公网部署应使用 HTTPS。

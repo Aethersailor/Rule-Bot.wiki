@@ -95,7 +95,6 @@ Rule-Bot 是一个自托管的 Telegram 机器人，用于查询域名、判断�
 | 🐳 Docker 镜像 | [aethersailor/rule-bot](https://hub.docker.com/r/aethersailor/rule-bot) |
 | 📦 正式版本 | [GitHub Releases](https://github.com/Aethersailor/Rule-Bot/releases) |
 | 🔌 Rule-Bot Client | [Aethersailor/Rule-Bot-Client](https://github.com/Aethersailor/Rule-Bot-Client) |
-| 💬 交流群 | [Custom OpenClash Rules 交流群](https://t.me/custom_openclash_rules_group) |
 
 ## 📄 开源许可
 
